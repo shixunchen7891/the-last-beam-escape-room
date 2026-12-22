@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>THE LAST BEAM — Lighthouse Escape Room</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#070b16;color:#e8dfc8;font-family:Georgia,'Times New Roman',serif;overflow-x:hidden}
+#wrap{max-width:1280px;margin:0 auto;padding:10px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:clamp(18px,3vw,30px);margin:4px 0;letter-spacing:1px;color:#f4d98a;text-shadow:0 2px 12px #000}
+.sub{font-size:13px;color:#b9c4d6;font-style:italic}
+button{font-family:inherit;cursor:pointer}
+.pill{background:#16223c;color:#f4d98a;border:1px solid #8a6d2f;border-radius:999px;padding:7px 14px;font-size:14px}
+.pill:hover{background:#22345c}
+#room{position:relative;width:100%;aspect-ratio:16/9;min-height:340px;border-radius:14px;overflow:hidden;border:3px solid #3a2c18;box-shadow:0 18px 50px #000c,inset 0 0 120px #000a;background:linear-gradient(#1b2a47 0 62%,#4a331e 62% 100%)}
+.wall{position:absolute;inset:0 0 38% 0;background:repeating-linear-gradient(90deg,#22365c 0 90px,#1e3052 90px 92px),linear-gradient(#2a4068,#182844)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:38%;background:repeating-linear-gradient(90deg,#5a3d22 0 70px,#4c331c 70px 73px),linear-gradient(#6b4a29,#3c2814);transform:perspective(400px) rotateX(18deg);transform-origin:bottom}
+.rug{position:absolute;left:34%;bottom:4%;width:34%;height:17%;background:radial-gradient(ellipse,#8e2f35 55%,#5e1d24 72%,#c9a24d 74%,#5e1d24 78%);border-radius:50%;cursor:pointer;transition:transform .6s}
+.rug.lifted{transform:translateX(-38%) rotate(-7deg)}
+.rugnote{position:absolute;left:47%;bottom:9%;background:#efe3bd;color:#43331a;padding:4px 10px;border-radius:3px;transform:rotate(-3deg);font-size:clamp(10px,1.6vw,16px);display:none;box-shadow:0 3px 8px #0008}
+.window{position:absolute;left:4%;top:6%;width:19%;height:42%;background:linear-gradient(#0a1730,#13294f);border:6px solid #3a2c18;border-radius:90px 90px 6px 6px;overflow:hidden;cursor:pointer}
+.window:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 72% 22%,#f7ecc4 0 9%,transparent 10%),radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 15%,#fff,transparent),radial-gradient(1.5px 1.5px at 60% 45%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 60%,#fff,transparent)}
+.beam{position:absolute;left:-20%;top:38%;width:150%;height:16%;background:linear-gradient(90deg,transparent,#ffe9a866,#ffe9a8cc,transparent);transform:rotate(-14deg);animation:sweep 7s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:rotate(-20deg)}to{transform:rotate(6deg)}}
+.sea{position:absolute;bottom:0;left:0;right:0;height:26%;background:repeating-linear-gradient(175deg,#123a5e 0 6px,#0d2c49 6px 12px)}
+.painting{position:absolute;left:27%;top:7%;width:17%;height:30%;background:linear-gradient(#f2c879,#d98a4b 55%,#31597e 56%);border:7px solid #8a6d2f;box-shadow:0 8px 18px #0009;cursor:pointer;transition:transform .6s;transform-origin:left center}
+.painting:after{content:"🗼";position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(28px,5vw,64px)}
+.painting.open{transform:perspective(600px) rotateY(-62deg)}
+.safehint{position:absolute;left:29.5%;top:13%;width:12%;background:#efe3bd;color:#43331a;font-size:clamp(9px,1.35vw,15px);padding:6px;border-radius:3px;display:none;text-align:center;box-shadow:inset 0 0 0 2px #c9a24d}
+.clock{position:absolute;left:48%;top:5%;width:11%;aspect-ratio:1;background:radial-gradient(circle,#f6ecd2 62%,#c9a24d 64%,#6b4a29 72%);border-radius:50%;cursor:pointer;box-shadow:0 8px 18px #0009}
+.hand{position:absolute;left:49%;bottom:50%;width:3px;height:36%;background:#33240f;transform-origin:bottom;border-radius:3px}
+.hand.m{height:44%;width:2px}
+.clocklabel{position:absolute;left:46.5%;top:26%;width:14%;text-align:center;font-size:clamp(9px,1.3vw,14px);color:#f4d98a;text-shadow:0 1px 4px #000}
+.shelf{position:absolute;left:3%;bottom:24%;width:24%;height:34%;background:#4a331e;border:4px solid #33240f;box-shadow:inset 0 0 30px #000a,0 10px 20px #0008;padding:2% 3%}
+.shelf:before,.shelf:after{content:"";position:absolute;left:0;right:0;height:5px;background:#33240f}
+.shelf:before{top:48%}.shelf:after{bottom:2%}
+.books{display:flex;gap:3px;align-items:flex-end;height:44%}
+.book{flex:1;border-radius:2px 2px 0 0;cursor:pointer;position:relative;transition:transform .25s;border:1px solid #0006}
+.book:hover{transform:translateY(-6px)}
+.book.sel{outline:3px solid #ffe9a8;transform:translateY(-9px)}
+.compartment{position:absolute;left:8%;bottom:8%;width:14%;height:11%;background:#241708;border:2px dashed #c9a24d;display:none;place-items:center;font-size:clamp(16px,3vw,34px);cursor:pointer}
+.desk{position:absolute;left:31%;bottom:20%;width:30%;height:24%;cursor:pointer}
+.desktop{position:absolute;left:0;right:0;top:0;height:16%;background:linear-gradient(#7a552f,#5a3d22);border-radius:6px;box-shadow:0 6px 14px #0009}
+.deskbody{position:absolute;left:4%;right:4%;top:16%;bottom:0;background:linear-gradient(#5f4226,#453017)}
+.drawer{position:absolute;left:8%;right:8%;top:18%;height:34%;background:#6b4a29;border:2px solid #33240f;display:grid;place-items:center;color:#f4d98a;font-size:clamp(10px,1.6vw,17px)}
+.lamp{position:absolute;left:6%;top:-58%;font-size:clamp(30px,5vw,62px);filter:drop-shadow(0 0 22px #ffd76e)}
+.paper{position:absolute;right:8%;top:-24%;background:#efe3bd;color:#43331a;padding:3px 8px;transform:rotate(4deg);font-size:clamp(9px,1.4vw,15px);border-radius:2px}
+.safe{position:absolute;left:63%;bottom:22%;width:13%;height:26%;background:linear-gradient(145deg,#3d4654,#202833);border:4px solid #11161f;border-radius:10px;cursor:pointer;box-shadow:0 12px 24px #000a}
+.safe .dial{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);width:44%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#d9dee6 0 28%,#8b95a5 30% 62%,#39424f 64%);border:3px solid #111}
+.safe .dial:after{content:"";position:absolute;left:48%;top:4%;width:4%;height:42%;background:#b3312c;border-radius:3px}
+.safe .label{position:absolute;bottom:8%;width:100%;text-align:center;color:#cfe0f2;font-size:clamp(9px,1.4vw,15px);letter-spacing:2px}
+.safe.open{background:linear-gradient(145deg,#141a23,#090d13)}
+.door{position:absolute;right:2.5%;top:4%;width:17%;height:74%;background:repeating-linear-gradient(90deg,#6b4a29 0 34px,#5c3f23 34px 37px);border:7px solid #33240f;border-radius:8px 8px 0 0;cursor:pointer;box-shadow:-12px 0 28px #0009;transition:transform 1s;transform-origin:right center}
+.door.open{transform:perspective(800px) rotateY(72deg)}
+.door .knob{position:absolute;left:8%;top:52%;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a8,#b8860b)}
+.lock{position:absolute;left:6%;background:#202833;color:#f4d98a;border:2px solid #c9a24d;border-radius:8px;padding:3px 7px;font-size:clamp(10px,1.7vw,18px);box-shadow:0 4px 10px #000a}
+.lock.done{background:#1e5c38;color:#d8ffe2;border-color:#57c785}
+#lock1{top:20%}#lock2{top:38%}#lock3{top:56%}
+.glow{position:absolute;right:0;top:0;width:20%;height:80%;background:linear-gradient(90deg,transparent,#ffe9a855);opacity:0;pointer-events:none;transition:opacity 1s}
+.hot{position:absolute;z-index:5}
+#msg{background:#101a2e;border:1px solid #8a6d2f;border-radius:10px;padding:11px 14px;margin-top:10px;min-height:48px;font-size:clamp(14px,2vw,18px);line-height:1.45}
+#inv{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.slot{width:64px;height:64px;background:#16223c;border:2px dashed #54678c;border-radius:10px;display:grid;place-items:center;font-size:30px;position:relative}
+.slot.full{border-style:solid;border-color:#c9a24d;background:#24365e}
+.slot span{position:absolute;bottom:2px;font-size:9px;color:#dbe6f7}
+.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:50;padding:16px}
+.modal.show{display:grid}
+.card{background:linear-gradient(#22345c,#141f38);border:2px solid #c9a24d;border-radius:16px;padding:22px;max-width:430px;width:100%;text-align:center;box-shadow:0 24px 60px #000}
+.card h2{margin:0 0 8px;color:#f4d98a}
+#padDisplay{font-size:34px;letter-spacing:12px;background:#0a1220;border:1px solid #54678c;border-radius:10px;padding:8px;margin:12px 0;min-height:58px;color:#8ef0b3;font-family:monospace}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{font-size:22px;padding:13px;border-radius:10px;border:1px solid #54678c;background:#2a4068;color:#fff}
+.pad button:hover{background:#38548a}
+.clockctl{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+#win{position:absolute;inset:0;background:radial-gradient(circle at 88% 45%,#fff3c4,#f4d98a 34%,#7a552f 78%);display:none;place-items:center;text-align:center;color:#33240f;z-index:20;padding:20px}
+#win.show{display:grid}
+#win h2{font-size:clamp(30px,6vw,64px);margin:0}
+.spark{position:absolute;font-size:22px;animation:fall 2.6s linear infinite}
+@keyframes fall{from{transform:translateY(-30px) rotate(0)}to{transform:translateY(520px) rotate(340deg)}}
+
+#beamSweep{position:absolute;left:-10%;top:-20%;width:55%;height:150%;background:linear-gradient(100deg,transparent 10%,#ffe9a833 38%,#fff3c488 50%,#ffe9a833 62%,transparent 90%);transform:rotate(18deg);transform-origin:top center;animation:roomsweep 9s ease-in-out infinite alternate;pointer-events:none;mix-blend-mode:screen;z-index:4}
+@keyframes roomsweep{from{left:-18%}to{left:62%}}
+#runes{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:.12;transition:opacity 1s}
+#runes.lit{opacity:1}
+.rune{position:absolute;color:#ffe98a;font-family:monospace;text-shadow:0 0 12px #ffdf70,0 0 3px #fff;letter-spacing:3px}
+#rain{position:absolute;inset:0;pointer-events:none;z-index:6;opacity:.35;background:repeating-linear-gradient(105deg,transparent 0 46px,#bcd6ff55 47px 48px,transparent 49px 92px);animation:rainfall .55s linear infinite}
+@keyframes rainfall{from{background-position:0 -120px}to{background-position:-30px 120px}}
+#flash{position:absolute;inset:0;background:#eaf2ff;opacity:0;pointer-events:none;z-index:7}
+#objectives{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.obj{background:#101a2e;border:1px solid #54678c;color:#b9c4d6;border-radius:999px;padding:4px 11px;font-size:13px}
+.obj.done{border-color:#57c785;color:#d8ffe2;background:#14301f}
+.slot{cursor:pointer}.slot.selected{outline:3px solid #ffe9a8;transform:translateY(-4px)}
+#timer.danger{background:#5c1e1e;color:#ffd7d7;border-color:#e06c6c}
+#fail{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#2a3550,#05080f 75%);display:none;place-items:center;text-align:center;z-index:21;padding:20px}
+#fail.show{display:grid}
+#grade{font-size:clamp(44px,9vw,92px);font-weight:bold;color:#8a5a12;text-shadow:0 3px 0 #ffe9a8}
+svg.scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+@media(max-width:640px){#room{aspect-ratio:4/5;min-height:520px}.slot{width:54px;height:54px}}
+</style></head><body>
+<div id="wrap">
+<header><div><h1>THE LAST BEAM</h1><div class="sub">Light is the key. Catch the lighthouse beam (click the window / press B) to reveal what the storm hid. Escape before the light dies — 10:00.</div></div>
+<div><span class="pill" id="timer">⏱ 10:00</span> <button class="pill" id="soundBtn">🔊 Sound</button> <button class="pill" id="hintBtn">💡 Hint</button> <button class="pill" id="resetBtn">↺ Restart</button></div></header>
+
+<div id="room">
+ <div class="wall"></div><div class="floor"></div>
+<svg class="scene" viewBox="0 0 1280 720" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="beamGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8c9" stop-opacity=".8"/><stop offset="1" stop-color="#fff8c9" stop-opacity="0"/></linearGradient></defs>
+<path d="M0 470 Q320 430 640 465 T1280 455 V720 H0Z" fill="#00000022"/>
+<g stroke="#0e1830" stroke-width="5" opacity=".55"><path d="M180 0 V470M420 0 V470M660 0 V470M900 0 V470M1140 0 V470"/></g>
+<g fill="none" stroke="#c9a24d" stroke-width="3" opacity=".7"><circle cx="640" cy="150" r="58"/><path d="M640 92 V208M582 150 H698M600 110 L680 190M680 110 L600 190"/></g>
+<path d="M120 300 L300 210 L470 300 L300 380Z" fill="none" stroke="#ffe9a8" stroke-width="2" opacity=".35"/>
+<g fill="#f4d98a" opacity=".8"><circle cx="240" cy="120" r="3"/><circle cx="1020" cy="90" r="3"/><circle cx="760" cy="200" r="2.5"/><circle cx="520" cy="70" r="2.5"/></g>
+</svg>
+<div id="runes"><span class="rune" style="left:30%;top:42%;font-size:clamp(14px,2.4vw,28px)">1 · 8 · 4 · 7</span><span class="rune" style="left:6%;top:60%;font-size:clamp(12px,2vw,22px)">R → B → G → Au</span><span class="rune" style="left:52%;top:34%;font-size:clamp(12px,2vw,22px)">VII : XXV</span><span class="rune" style="right:22%;top:12%;font-size:clamp(12px,2vw,22px)">✦ beam = key ✦</span></div>
+<div id="beamSweep"></div><div id="rain"></div><div id="flash"></div>
+ <div class="window" id="winEl" title="Window"><div class="beam"></div><div class="sea"></div></div>
+ <div class="safehint" id="safeHint">The safe remembers<br>the year the light<br>first burned.<br><b>— carved under<br>the painting</b></div>
+ <div class="painting" id="painting" title="Painting"></div>
+ <div class="clock" id="clockEl" title="Clock"><div class="hand" id="hourHand"></div><div class="hand m" id="minHand"></div></div>
+ <div class="clocklabel" id="clockLabel">🕰 stopped clock</div>
+ <div class="shelf" id="shelf"><div class="books" id="books"></div><div class="books" id="books2"></div></div>
+ <div class="compartment" id="compartment" title="Hidden compartment">🗝️</div>
+ <div class="desk" id="desk"><div class="lamp">🛋️</div><div class="paper">logbook 📖</div><div class="desktop"></div><div class="deskbody"><div class="drawer" id="drawer">locked drawer 🔒</div></div></div>
+ <div class="rug" id="rug" title="Rug"></div><div class="rugnote" id="rugNote">1847 — first light</div>
+ <div class="safe" id="safeEl" title="Safe"><div class="dial"></div><div class="label">SAFE</div></div>
+ <div class="glow" id="glow"></div>
+ <div class="door" id="doorEl" title="Door"><div class="knob"></div>
+  <div class="lock" id="lock1">🔒 brass</div><div class="lock" id="lock2">🔒 silver</div><div class="lock" id="lock3">🔒 iron</div>
+ </div>
+ <div id="fail"><div><h2 style="font-size:clamp(30px,6vw,58px)">🌑 The Light Died</h2><p>The storm took the last beam. The keeper’s study keeps its secret… this time.</p><button class="pill" onclick="location.reload()">Try again</button></div></div>
+<div id="win"><div><div id="grade">S</div><h2 id="winTitle">🌅 You Escaped!</h2><p id="winText"></p><button class="pill" onclick="location.reload()">Play again</button></div></div>
+</div>
+
+<div id="objectives"></div>
+<div id="msg">🔦 Click around the room. Everything you find goes into your inventory. The door has <b>three locks</b> — brass, silver and iron.</div>
+<div id="inv"><b>🎒 Inventory:</b></div>
+<p class="sub">How to play: click objects to examine them. Coloured books, a painting, a rug, a safe keypad and a stopped clock all hide something. No typing needed — mouse or touch.</p>
+</div>
+
+<div class="modal" id="padModal"><div class="card"><h2>🔐 Safe Keypad</h2><div>Four digits. The year the light first burned…</div>
+<div id="padDisplay">____</div><div class="pad" id="pad"></div>
+<p><button class="pill" id="padClose">Close</button></p></div></div>
+
+<div class="modal" id="clockModal"><div class="card"><h2>🕰 Set the Clock</h2><div id="clockRead" style="font-size:30px"></div>
+<div class="clockctl"><button class="pill" data-h="-1">Hour −</button><button class="pill" data-h="1">Hour +</button>
+<button class="pill" data-m="-5">Min −5</button><button class="pill" data-m="5">Min +5</button></div>
+<button class="pill" id="clockTry">Wind it up ⚙️</button> <button class="pill" id="clockClose">Close</button>
+<p class="sub">A keeper winds the light at the same time every night…</p></div></div>
+
+<script>
+const $=id=>document.getElementById(id), msg=t=>$('msg').innerHTML=t;
+let S, t0=Date.now(), timerInt;
+function reset(){S={inv:[],painting:false,rug:false,books:[],compartment:false,safe:false,drawer:false,hour:11,min:40,locks:{brass:false,silver:false,iron:false},hints:0,log:false,beam:false,sel:null,over:false};
+ t0=Date.now();renderInv();drawClock();
+ $('painting').classList.remove('open');$('safeHint').style.display='none';
+ $('rug').classList.remove('lifted');$('rugNote').style.display='none';
+ $('compartment').style.display='none';$('safeEl').classList.remove('open');
+ $('drawer').textContent='locked drawer 🔒';$('doorEl').classList.remove('open');
+ $('win').classList.remove('show');$('glow').style.opacity=0;
+ document.querySelectorAll('.lock').forEach(l=>{l.classList.remove('done')});
+ $('lock1').textContent='🔒 brass';$('lock2').textContent='🔒 silver';$('lock3').textContent='🔒 iron';
+ document.querySelectorAll('.book').forEach(b=>b.classList.remove('sel'));
+ msg('🔦 <b>Light is the key.</b> Click the window (or press <b>B</b>) to catch the beam and reveal hidden marks. Find three keys, select each in your inventory (keys 1–5), then click the door. Escape in <b>10:00</b>.');drawObjectives();$('runes').classList.remove('lit');$('fail').classList.remove('show');$('timer').classList.remove('danger')}
+function drawObjectives(){const o=[['📖 Logbook',S.log],['✦ Beam caught',S.beam],['🗝️ Brass',has('brass key')],['🔑 Silver',has('silver key')],['🔧 Crank',has('crank')],['🚪 Escape',Object.values(S.locks).every(Boolean)]];
+ $('objectives').innerHTML=o.map(([n,d])=>'<span class="obj'+(d?' done':'')+'">'+(d?'✓ ':'○ ')+n+'</span>').join('')}
+let AC=null,waveGain=null,soundOn=false;
+function audio(){if(!AC)AC=new(window.AudioContext||webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+function noiseBuf(c){const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+function thunder(){if(!soundOn)return;try{const c=audio(),s=c.createBufferSource();s.buffer=noiseBuf(c);const f=c.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(400,c.currentTime);f.frequency.exponentialRampToValueAtTime(55,c.currentTime+1.6);const g=c.createGain();g.gain.setValueAtTime(.5,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+1.8);s.connect(f).connect(g).connect(c.destination);s.start();s.stop(c.currentTime+1.9)}catch(e){}}
+function clunk(){beep(140,.18);setTimeout(()=>beep(90,.25),70)}
+$('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔇 Sound':'🔊 Sound';
+ if(soundOn){try{const c=audio(),s=c.createBufferSource();s.buffer=noiseBuf(c);s.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=420;waveGain=c.createGain();waveGain.gain.value=.045;const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.14;lg.gain.value=.03;lfo.connect(lg).connect(waveGain.gain);s.connect(f).connect(waveGain).connect(c.destination);s.start();lfo.start()}catch(e){} thunder()}
+ else if(waveGain)waveGain.gain.value=0};
+setInterval(()=>{if(Math.random()<.45){const f=$('flash');f.style.transition='none';f.style.opacity=.55;requestAnimationFrame(()=>{f.style.transition='opacity .7s';f.style.opacity=0});setTimeout(thunder,350)}},7000);
+function beep(f=660,d=.12){try{const c=beep.c||(beep.c=new(window.AudioContext||webkitAudioContext)()),o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+d)}catch(e){}}
+function addItem(icon,name){if(S.inv.find(i=>i.name===name))return;S.inv.push({icon,name});renderInv();beep(880,.18)}
+function has(n){return S.inv.some(i=>i.name===n)}
+function selectItem(n){S.sel=S.sel===n?null:n;beep(760,.07);renderInv();
+ msg(S.sel?'🎒 Selected <b>'+n+'</b>. Now click where to use it — the door, the drawer…':'🎒 Nothing selected.')}
+function renderInv(){const inv=$('inv');inv.innerHTML='<b>🎒 Inventory:</b>';
+ for(let i=0;i<5;i++){const d=document.createElement('div');d.className='slot'+(S.inv[i]?' full':'');
+  if(S.inv[i]){d.innerHTML=S.inv[i].icon+'<span>'+S.inv[i].name+'</span>';if(S.sel===S.inv[i].name)d.classList.add('selected');d.title='Select '+S.inv[i].name;d.onclick=()=>selectItem(S.inv[i].name)}inv.appendChild(d)}if(S)drawObjectives()}
+setInterval(()=>{if(!S||S.over)return;const left=Math.max(0,600-Math.floor((Date.now()-t0)/1000));
+ $('timer').textContent='⏱ '+String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+ $('timer').classList.toggle('danger',left<60);
+ if(left===0){S.over=true;$('fail').classList.add('show');thunder();msg('🌑 Time up — the last beam died. Restart and follow the light faster.')}},500);
+/* books: red blue green gold = order clue from logbook */
+const cols=[['#b3312c','red',62],['#31597e','blue',78],['#2e7d4f','green',70],['#c9a24d','gold',84],['#6b4a8a','violet',66],['#8a5a2b','brown',74]];
+cols.forEach(([c,n,h])=>{const b=document.createElement('div');b.className='book';b.style.background=c;b.style.height=h+'%';b.title=n+' book';
+ b.onclick=()=>bookClick(n,b);$('books').appendChild(b)});
+['#54456e','#7a3b4f','#39586b','#6e5a35'].forEach((c,i)=>{const b=document.createElement('div');b.className='book';b.style.background=c;b.style.height=(64+i*6)+'%';
+ b.onclick=()=>msg('📚 Old tide tables. Nothing hidden here.');$('books2').appendChild(b)});
+const ORDER=['red','blue','green','gold'];
+function bookClick(n,el){beep(420,.07);
+ if(S.compartment){msg('📚 The shelf compartment is already open.');return}
+ if(!S.log){msg('📚 A row of coloured logbooks: red, blue, green, gold… They feel like they move. Maybe the desk logbook explains the order.');return}
+ el.classList.add('sel');S.books.push(n);
+ if(ORDER[S.books.length-1]!==n){S.books=[];document.querySelectorAll('.book').forEach(b=>b.classList.remove('sel'));
+  msg('📚 <i>Clunk.</i> Wrong order — the books spring back. The logbook said: <b>red, blue, green, gold</b>.');beep(180,.2);return}
+ msg('📚 <i>Click…</i> '+S.books.length+' of 4 in place.');
+ if(S.books.length===4){S.compartment=true;$('compartment').style.display='grid';beep(990,.25);
+  msg('✨ A hidden compartment slides open under the shelf — something brass glints inside! Click it.');}}
+$('compartment').onclick=()=>{addItem('🗝️','brass key');$('compartment').textContent='·';
+ msg('🗝️ You take the <b>brass key</b>. That must fit the brass lock on the door — click the door!')};
+$('painting').onclick=()=>{S.painting=!S.painting;$('painting').classList.toggle('open',S.painting);
+ $('safeHint').style.display=S.painting?'block':'none';beep(520,.1);
+ msg(S.painting?'🖼️ Behind the painting, carved into the wall: <i>“The safe remembers the year the light first burned.”</i>':'🖼️ You swing the painting shut.')};
+$('rug').onclick=()=>{S.rug=!S.rug;$('rug').classList.toggle('lifted',S.rug);
+ $('rugNote').style.display=S.rug?'block':'none';beep(380,.1);
+ msg(S.rug?'🧶 Under the rug, chalked on the floorboards: <b>1847 — first light</b>. Hidden in plain sight!':'🧶 You smooth the rug back down.')};
+$('desk').onclick=()=>{if(!S.log){S.log=true;addItem('📖','logbook');beep(760,.15);
+  msg('📖 The keeper’s logbook, last entry: <i>“Books in signal order — <b>red, blue, green, gold</b> — keep the spare safe. I wind the light at <b>7:25</b> every night, same as always.”</i> The drawer below is locked; its keyhole is iron.');}
+ else msg('🗄️ The drawer’s keyhole is iron. '+(has('iron key')?'You have the iron key — click the drawer again to open it.':'You need an iron key.'));
+ if(S.log&&has('iron key')&&!S.drawer){S.drawer=true;$('drawer').textContent='open drawer ✨';addItem('🔧','crank');
+  msg('🔧 The iron key turns! Inside the drawer: a heavy <b>crank handle</b>. The door’s iron lock is really a crank socket…');}};
+function catchBeam(){if(!S.beam){S.beam=true;$('runes').classList.add('lit');beep(1180,.3);drawObjectives();
+  msg('✦ <b>You catch the beam!</b> As it sweeps the room, phosphor marks flare up: <b>1·8·4·7</b> by the painting, <b>R→B→G→Au</b> over the shelf, <b>VII:XXV</b> under the clock. Light is the key — every lock is written on the walls.')}
+ else msg('🌊 The beam sweeps on. The hidden marks still glow: 1847 · red-blue-green-gold · 7:25. Escape before it dies!')}
+$('winEl').onclick=catchBeam;
+/* safe keypad */
+let pad='';
+for(const k of['1','2','3','4','5','6','7','8','9','⌫','0','✓']){const b=document.createElement('button');b.textContent=k;
+ b.onclick=()=>padKey(k);$('pad').appendChild(b)}
+function padKey(k){beep(700,.06);
+ if(k==='⌫')pad=pad.slice(0,-1);
+ else if(k==='✓'){if(pad==='1847'){S.safe=true;$('safeEl').classList.add('open');$('padModal').classList.remove('show');
+   addItem('🔑','silver key');beep(1040,.3);
+   msg('🔐 <i>CLUNK.</i> The safe swings open — inside lies a <b>silver key</b>! Click the door to use it.');}
+  else{msg('🔐 Wrong code. The keypad buzzes red. <i>The year the light first burned…</i>');beep(160,.25);pad=''}}
+ else if(pad.length<4)pad+=k;
+ $('padDisplay').textContent=(pad+'____').slice(0,4)}
+$('safeEl').onclick=()=>{if(S.safe){msg('🔐 The safe is open and empty now.');return}pad='';$('padDisplay').textContent='____';$('padModal').classList.add('show')};
+$('padClose').onclick=()=>$('padModal').classList.remove('show');
+/* clock */
+function drawClock(){$('hourHand').style.transform='rotate('+((S.hour%12)*30+S.min*.5)+'deg)';
+ $('minHand').style.transform='rotate('+(S.min*6)+'deg)';
+ $('clockRead').textContent=S.hour+':'+String(S.min).padStart(2,'0')}
+$('clockEl').onclick=()=>{drawClock();$('clockModal').classList.add('show')};
+$('clockClose').onclick=()=>$('clockModal').classList.remove('show');
+document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{S.hour=(S.hour+ +b.dataset.h+11)%12+1;drawClock();beep(600,.05)});
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.min=(S.min+ +b.dataset.m+60)%60;drawClock();beep(600,.05)});
+$('clockTry').onclick=()=>{if(S.hour===7&&S.min===25){$('clockModal').classList.remove('show');
+  if(!has('iron key')){addItem('🗝️','iron key');beep(1040,.3);
+   msg('🕰️ <i>Ding-ding-ding!</i> At 7:25 the clock chimes and a little door pops open — an <b>iron key</b> drops into your hand!');}
+  else msg('🕰️ The clock chimes happily at 7:25.');}
+ else{beep(200,.2);msg('🕰️ You wind it… nothing. Wrong time. The logbook said when the keeper winds the light.')}};
+/* door */
+$('doorEl').onclick=()=>{let did=false;
+ const need={'brass key':'brass','silver key':'silver','crank':'iron'};
+ if(S.sel&&need[S.sel]&&!S.locks[need[S.sel]]){const k=need[S.sel];S.locks[k]=true;did=true;clunk();
+  const el={brass:'lock1',silver:'lock2',iron:'lock3'}[k];$(el).textContent='🔓 '+k;$(el).classList.add('done');S.sel=null;renderInv()}
+ else if(!S.sel&&(has('brass key')||has('silver key')||has('crank'))&&Object.values(S.locks).some(v=>!v)){
+  msg('🚪 The locks are keyed one by one. <b>Select a key in your inventory</b> (click it, or press 1–5), then click the door.');beep(300,.12);return}
+ else if(S.sel&&!need[S.sel]){msg('🚪 The '+S.sel+' does not fit any lock. Select a key or the crank.');return}
+ if(false){}
+ if(has('brass key')&&!S.locks.brass){S.locks.brass=true;$('lock1').textContent='🔓 brass';$('lock1').classList.add('done');did=true}
+ if(has('silver key')&&!S.locks.silver){S.locks.silver=true;$('lock2').textContent='🔓 silver';$('lock2').classList.add('done');did=true}
+ if(has('crank')&&!S.locks.iron){S.locks.iron=true;$('lock3').textContent='🔓 iron';$('lock3').classList.add('done');did=true}
+ const n=Object.values(S.locks).filter(Boolean).length;
+ if(n===3){S.over=true;drawObjectives();beep(880,.2);setTimeout(()=>beep(1100,.2),180);setTimeout(()=>beep(1320,.4),360);
+  $('doorEl').classList.add('open');$('glow').style.opacity=1;
+  const s=Math.floor((Date.now()-t0)/1000);
+  setTimeout(()=>{$('win').classList.add('show');
+   const grade=(s<=240&&S.hints===0)?'S':(s<=420&&S.hints<=2)?'A':'B';
+   $('grade').textContent=grade;
+   $('winTitle').textContent=grade==='S'?'🌅 Ending: Dawn Keeper':grade==='A'?'🌅 Ending: Storm Survivor':'🌅 Ending: The Last Light';
+   $('winText').innerHTML=(grade==='S'?'You relight the lamp before dawn and take the keeper’s watch. The ships below turn safely home.':grade==='A'?'You escape into first light as the storm breaks over the rocks.':'The beam dies behind you — but you are out, carrying the keeper’s secret into the dawn.')
+    +'<br>Escaped in <b>'+Math.floor(s/60)+'m '+s%60+'s</b> · '+S.hints+' hint(s) · grade <b>'+grade+'</b>.';
+   for(let i=0;i<26;i++){const sp=document.createElement('div');sp.className='spark';sp.textContent=['✨','⭐','🎉'][i%3];
+    sp.style.left=Math.random()*96+'%';sp.style.animationDelay=(Math.random()*2)+'s';$('win').appendChild(sp)}},900);
+  msg('🚪 All three locks open — the door swings wide!');return}
+ if(did){beep(980,.25);msg('🔓 <i>Click!</i> '+n+' of 3 locks open. '+(3-n)+' to go.')}
+ else{beep(220,.15);msg('🚪 Three locks: <b>brass</b>, <b>silver</b>, and an <b>iron</b> crank socket. '+(n?n+' open, ':'')+'You still need: '+
+  [!S.locks.brass&&'brass key',!S.locks.silver&&'silver key',!S.locks.iron&&'crank'].filter(Boolean).join(', ')+'.')}};
+const HINTS=['✦ Catch the beam first: click the window or press B. The walls remember every lock.','📖 Start with the desk — the logbook explains the coloured books and the clock.',
+ '🖼️ Swing the painting. Then check under the rug — the safe code is hidden in plain sight.',
+ '📚 Push the shelf books in logbook order: red, blue, green, gold.',
+ '🕰️ Set the clock to 7:25 and wind it. The iron key opens the desk drawer — the crank is inside.',
+ '🚪 Brass key + silver key + crank: click the door and you are out!'];
+$('hintBtn').onclick=()=>{msg('💡 '+HINTS[Math.min(S.hints,HINTS.length-1)]);S.hints++};
+$('resetBtn').onclick=reset;
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(k==='escape')document.querySelectorAll('.modal').forEach(m=>m.classList.remove('show'));
+ else if($('padModal').classList.contains('show')&&/^[0-9]$/.test(k))padKey(k);
+ else if($('padModal').classList.contains('show')&&k==='enter')padKey('✓');
+ else if($('padModal').classList.contains('show')&&k==='backspace')padKey('⌫');
+ else if(k==='h')$('hintBtn').click();
+ else if(k==='b')catchBeam();
+ else if(/^[1-5]$/.test(k)&&S.inv[+k-1])selectItem(S.inv[+k-1].name)});
+reset();
+/* staged screenshot scenes: ?shot=cover|clues|keypad|win */
+const shot=new URLSearchParams(location.search).get('shot');
+if(shot==='cover'){catchBeam()}
+if(shot==='clues'){catchBeam();$('desk').click();$('painting').click();$('rug').click();
+ ['red','blue','green','gold'].forEach((n,i)=>bookClick(n,document.querySelectorAll('.book')[i]));$('compartment').click()}
+if(shot==='keypad'){catchBeam();$('desk').click();$('painting').click();$('rug').click();$('safeEl').click();pad='184';$('padDisplay').textContent='184_'}
+if(shot==='win'){catchBeam();S.log=true;addItem('📖','logbook');addItem('🗝️','brass key');addItem('🔑','silver key');addItem('🔧','crank');['brass key','silver key','crank'].forEach(n=>{S.sel=n;$('doorEl').click()})}
+</script></body></html>
